@@ -16,8 +16,6 @@ import dev.xavier.stein.loader.api.Server;
 
 import java.util.List;
 import java.util.function.BooleanSupplier;
-import java.util.function.IntConsumer;
-import java.util.function.IntSupplier;
 
 /** The Keybind page on the Panel: the list of binds and the gap between messages. */
 final class KeybindPage {
@@ -86,7 +84,7 @@ final class KeybindPage {
         BooleanSupplier exists = () -> n < c.binds.size();
         page.option(
                 shown(
-                        keyRow(
+                        Option.keyRow(
                                 Lang.tr("steinkeybind.bind", n + 1),
                                 () -> c.bind(n).key,
                                 v -> {
@@ -149,15 +147,6 @@ final class KeybindPage {
                     config.get().delayTicks = KeybindConfig.DEFAULT_DELAY_TICKS;
                     config.save();
                 });
-    }
-
-    /**
-     * A bind's key row: the name and the square key label ({@link Option#withKey}), drawn like the
-     * keys of the other Stein mods. A click on the label waits for the next key (Esc gives up), the
-     * right one clears it.
-     */
-    private static Option keyRow(String label, IntSupplier get, IntConsumer set) {
-        return Option.action(label, "", () -> {}).withKey(get, set);
     }
 
     /**
