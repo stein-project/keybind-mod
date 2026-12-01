@@ -153,24 +153,11 @@ final class KeybindPage {
 
     /**
      * A bind's key row: the name and the square key label ({@link Option#withKey}), drawn like the
-     * keys of the other Stein mods. Clicking anywhere on the row does the same as clicking the
-     * label: the left button waits for the next key (Esc gives up), the right one clears it.
+     * keys of the other Stein mods. A click on the label waits for the next key (Esc gives up), the
+     * right one clears it.
      */
     private static Option keyRow(String label, IntSupplier get, IntConsumer set) {
-        Option row =
-                new Option(label) {
-                    @Override
-                    public String value() {
-                        return "";
-                    }
-
-                    @Override
-                    public void click(boolean forward) {
-                        // Called through the Option type: key() is declared there (see shown).
-                        ((Option) this).key().click(forward);
-                    }
-                };
-        return row.withKey(get, set);
+        return Option.action(label, "", () -> {}).withKey(get, set);
     }
 
     /**
