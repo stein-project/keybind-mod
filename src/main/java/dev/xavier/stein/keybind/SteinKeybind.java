@@ -85,7 +85,8 @@ public final class SteinKeybind implements SteinMod {
         if (key == Keys.KEY_NONE || Screens.isOpen() || Entities.self() == null) {
             return;
         }
-        // A bind is a chat macro: some servers (Hypixel) do not allow them, and there nothing
+        // A bind is a chat macro: some servers (a large one among them) do not allow them, and
+        // there nothing
         // fires while the player is on it; the binds themselves are kept.
         if (!Server.allows("chatMacros")) {
             return;
