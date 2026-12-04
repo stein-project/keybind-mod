@@ -14,3 +14,4 @@ steinkeybind.sending=Sending
 steinkeybind.serverOff=Off on %s: this server does not allow chat macros
 steinkeybind.delay=Message interval
 steinkeybind.seconds=%ss
+steinkeybind.decimal=.

@@ -15,6 +15,7 @@ import dev.xavier.stein.loader.api.Page;
 import dev.xavier.stein.loader.api.Server;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.function.BooleanSupplier;
 
 /** The Keybind page on the Panel: the list of binds and the gap between messages. */
@@ -141,12 +142,22 @@ final class KeybindPage {
                             config.get().delayTicks = (int) Math.round(v);
                             config.saveSoon();
                         },
-                        v -> Lang.tr("steinkeybind.seconds", String.format("%.2f", v / 20))));
+                        v -> Lang.tr("steinkeybind.seconds", seconds(v / 20))));
         page.restore(
                 () -> {
                     config.get().delayTicks = KeybindConfig.DEFAULT_DELAY_TICKS;
                     config.save();
                 });
+    }
+
+    /**
+     * Seconds with two decimals and the game language's separator ("0.50" in English, "0,50" in
+     * Portuguese and Spanish), never the computer's own locale.
+     */
+    private static String seconds(double s) {
+        String n = String.format(Locale.ROOT, "%.2f", s);
+        String sep = Lang.tr("steinkeybind.decimal");
+        return ".".equals(sep) ? n : n.replace(".", sep);
     }
 
     /**
