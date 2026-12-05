@@ -16,8 +16,14 @@ import dev.xavier.stein.loader.api.Page;
 import dev.xavier.stein.loader.api.Screens;
 import dev.xavier.stein.loader.api.Server;
 import dev.xavier.stein.loader.api.SteinMod;
-
-import org.lwjgl.input.Keyboard;
+import dev.xavier.stein.loader.api.event.ClientTick;
+import dev.xavier.stein.loader.api.event.Events;
+import dev.xavier.stein.loader.api.event.GameStarted;
+import dev.xavier.stein.loader.api.event.GameStopping;
+import dev.xavier.stein.loader.api.event.KeyInput;
+import dev.xavier.stein.loader.api.event.MouseInput;
+import dev.xavier.stein.loader.api.event.ServerJoined;
+import dev.xavier.stein.loader.api.event.ServerLeft;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -36,48 +42,34 @@ public final class SteinKeybind implements SteinMod {
     private final ModConfig<KeybindConfig> config = ctx.config(KeybindConfig.class);
     private final MessageQueue queue = new MessageQueue(() -> config.get().delayTicks);
 
-    @Override
-    public void afterStartGame() {
+    /** Registers the mod's listeners. */
+    public SteinKeybind() {
+        Events.on(GameStarted.class, e -> start());
+        Events.on(
+                KeyInput.Post.class,
+                e -> {
+                    if (e.down() && !e.repeat()) {
+                        pressed(e.key());
+                    }
+                });
+        Events.on(
+                MouseInput.Post.class,
+                e -> {
+                    // Mouse buttons are key codes below zero in the game's key bindings.
+                    if (e.button() >= 0 && e.down()) {
+                        pressed(e.button() - 100);
+                    }
+                });
+        Events.on(ClientTick.End.class, e -> queue.tick());
+        Events.on(ServerJoined.class, e -> queue.reset());
+        Events.on(ServerLeft.class, e -> queue.reset());
+        Events.on(GameStopping.class, e -> config.save());
+    }
+
+    private void start() {
         KeybindConfig c = config.get();
         c.normalize();
         ctx.log().info("started (" + c.binds.size() + " binds)");
-    }
-
-    @Override
-    public void onKeyInput() {
-        // The Loader's Keys has no keyboard event yet (only the mouse one): the game's LWJGL 2
-        // keyboard, as in any 1.8.9 mod.
-        if (Keyboard.getEventKeyState() && !Keyboard.isRepeatEvent()) {
-            pressed(Keyboard.getEventKey());
-        }
-    }
-
-    @Override
-    public void onMouseInput() {
-        int button = Keys.mouseButton();
-        if (button >= 0 && Keys.mousePressed()) {
-            pressed(button - 100);
-        }
-    }
-
-    @Override
-    public void onTickEnd() {
-        queue.tick();
-    }
-
-    @Override
-    public void onJoinGame() {
-        queue.reset();
-    }
-
-    @Override
-    public void onDisconnected(String address, String reason) {
-        queue.reset();
-    }
-
-    @Override
-    public void onShutdown() {
-        config.save();
     }
 
     @Override
@@ -93,7 +85,8 @@ public final class SteinKeybind implements SteinMod {
         if (key == Keys.KEY_NONE || Screens.isOpen() || Entities.self() == null) {
             return;
         }
-        // A bind is a chat macro: some servers (Hypixel) do not allow them, and there nothing
+        // A bind is a chat macro: some servers (a large one among them) do not allow them, and
+        // there nothing
         // fires while the player is on it; the binds themselves are kept.
         if (!Server.allows("chatMacros")) {
             return;

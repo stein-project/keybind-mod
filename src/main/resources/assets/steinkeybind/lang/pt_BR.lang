@@ -14,3 +14,4 @@ steinkeybind.sending=Envio
 steinkeybind.serverOff=Desligado no %s: este servidor não permite macros de chat
 steinkeybind.delay=Intervalo entre mensagens
 steinkeybind.seconds=%ss
+steinkeybind.decimal=,

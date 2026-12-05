@@ -15,9 +15,8 @@ import dev.xavier.stein.loader.api.Page;
 import dev.xavier.stein.loader.api.Server;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.function.BooleanSupplier;
-import java.util.function.IntConsumer;
-import java.util.function.IntSupplier;
 
 /** The Keybind page on the Panel: the list of binds and the gap between messages. */
 final class KeybindPage {
@@ -86,7 +85,7 @@ final class KeybindPage {
         BooleanSupplier exists = () -> n < c.binds.size();
         page.option(
                 shown(
-                        keyRow(
+                        Option.keyRow(
                                 Lang.tr("steinkeybind.bind", n + 1),
                                 () -> c.bind(n).key,
                                 v -> {
@@ -143,7 +142,7 @@ final class KeybindPage {
                             config.get().delayTicks = (int) Math.round(v);
                             config.saveSoon();
                         },
-                        v -> Lang.tr("steinkeybind.seconds", String.format("%.2f", v / 20))));
+                        v -> Lang.tr("steinkeybind.seconds", seconds(v / 20))));
         page.restore(
                 () -> {
                     config.get().delayTicks = KeybindConfig.DEFAULT_DELAY_TICKS;
@@ -152,25 +151,13 @@ final class KeybindPage {
     }
 
     /**
-     * A bind's key row: the name and the square key label ({@link Option#withKey}), drawn like the
-     * keys of the other Stein mods. Clicking anywhere on the row does the same as clicking the
-     * label: the left button waits for the next key (Esc gives up), the right one clears it.
+     * Seconds with two decimals and the game language's separator ("0.50" in English, "0,50" in
+     * Portuguese and Spanish), never the computer's own locale.
      */
-    private static Option keyRow(String label, IntSupplier get, IntConsumer set) {
-        Option row =
-                new Option(label) {
-                    @Override
-                    public String value() {
-                        return "";
-                    }
-
-                    @Override
-                    public void click(boolean forward) {
-                        // Called through the Option type: key() is declared there (see shown).
-                        ((Option) this).key().click(forward);
-                    }
-                };
-        return row.withKey(get, set);
+    private static String seconds(double s) {
+        String n = String.format(Locale.ROOT, "%.2f", s);
+        String sep = Lang.tr("steinkeybind.decimal");
+        return ".".equals(sep) ? n : n.replace(".", sep);
     }
 
     /**
